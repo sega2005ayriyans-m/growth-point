@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.env
+.env.*
+server/.env
+server/.env.*
+data
+*.sqlite
+*.sqlite-*
+growth-point-neon.reference.html
+README.md
+archive

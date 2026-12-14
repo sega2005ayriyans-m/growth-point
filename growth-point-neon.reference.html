@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Point — цветовой прототип</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#000000; --panel:#0b0d10; --ink:#ffffff; --muted:#bfc4ce; --line:#292e35;
+  --accent:#00f5ff; --point:#00f5ff; --warm:#ff5800; --highlight:var(--accent); --status:var(--warm);
+  --glow:0 0 19px #00dfff55; --halo:.65; --grid:#58dfff99;
+}
+[data-theme=light] {
+  color-scheme:light;
+  --bg:#f8fafc; --panel:#ffffff; --ink:#101419; --muted:#495564; --line:#d2dbe4;
+  --accent:#00dce9; --point:#00f5ff; --warm:#ff5800; --highlight:#006b79; --status:#b33500;
+  --glow:0 0 14px #00bdd527; --halo:.32; --grid:#0087ac80;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+button,summary{cursor:pointer;font:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{width:min(1240px,calc(100% - 72px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:900;letter-spacing:-.065em;white-space:nowrap}
+.brand span{color:var(--highlight)}
+.themes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.themes button,.plain{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:6px;padding:7px 9px}
+.themes button[aria-pressed=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--swatch)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:65px 0 56px;border-bottom:1px solid var(--line)}
+.hero-copy{position:relative;z-index:1;pointer-events:none}
+.hero-copy button{pointer-events:auto}
+.label{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:950;font-size:clamp(50px,9.5vw,132px);line-height:.94;letter-spacing:-.02em;margin:17px 0 23px}
+h1 em{color:var(--highlight);font-style:normal}
+.hero p{color:var(--muted);max-width:34ch;margin:0 0 24px}
+.primary{padding:12px 17px;border:0;border-radius:6px;background:var(--accent);color:#10171a;font-weight:850}
+.primary:hover{filter:brightness(1.1)}
+.art{position:absolute;z-index:0;right:0;top:5%;width:46%;height:90%;pointer-events:auto;cursor:pointer;isolation:isolate;--tap-x:50%;--tap-y:50%}
+.art:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.art canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.art .dots-canvas{z-index:0}
+.art .point-canvas{z-index:2;transform-origin:69.6% 42.9%}
+.brand span,h1 em{color:var(--highlight);text-shadow:var(--glow)}
+.primary,progress{box-shadow:var(--glow)}
+.themes button[aria-pressed=true]{border-color:var(--highlight)}
+button,summary{position:relative;transition:box-shadow .18s ease, filter .18s ease}
+button:is(:focus-visible,:active),summary:is(:focus-visible,:active){box-shadow:0 0 25px #008cff85}
+@media(hover:hover){
+  button:hover,summary:hover{box-shadow:var(--dx,0px) var(--dy,0px) 25px 3px rgb(0 125 255 / var(--halo)),0 0 8px #008cff60}
+}
+.content{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:18px;padding:25px 0 30px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+h2{margin:0 0 14px;letter-spacing:-.04em;font-size:24px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-weight:650}
+li .label{letter-spacing:0}
+.status{font-size:12px;color:var(--muted);text-align:right}
+.current{color:var(--status);text-shadow:0 0 12px #ff580040}
+.score{font-size:58px;line-height:1;letter-spacing:-.08em;font-weight:900;margin:10px 0}
+.progress-card{outline:none}
+.progress-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.progress-scene{position:relative;height:88px;margin:14px 0 8px;overflow:hidden;--shown-progress:33%}
+.progress-track{position:absolute;left:0;right:0;top:64px;height:8px;border-radius:999px;background:var(--line);overflow:visible}
+.progress-fill{display:block;width:var(--shown-progress);height:100%;border-radius:999px;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transition:width 2.6s cubic-bezier(.2,.75,.25,1)}
+.progress-pusher{position:absolute;top:9px;left:0;width:52px;height:56px;overflow:visible;pointer-events:none;transition:left 2.6s cubic-bezier(.2,.75,.25,1)}
+.progress-pusher .limbs{fill:none;stroke:var(--ink);stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
+.progress-pusher .head{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.progress-pusher .face{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}
+.progress-pusher .eyes{fill:var(--ink)}
+.progress-pusher .brush-handle{stroke:var(--warm);stroke-width:3.3;stroke-linecap:round}
+.progress-pusher .brush-tip{fill:var(--point)}
+.progress-pusher .effort{fill:none;stroke:var(--status);stroke-width:1.8;stroke-linecap:round}
+.progress-scene.is-resetting .progress-fill,.progress-scene.is-resetting .progress-pusher{transition-duration:.62s}
+.progress-scene.is-painting .character{transform-origin:42px 43px;animation:push-strain .34s ease-in-out infinite alternate}
+.progress-scene.is-painting .brush{transform-origin:68px 43px;animation:brush-tremble .26s ease-in-out infinite alternate}
+@keyframes push-strain{from{transform:translate(0,0) rotate(-1deg)}to{transform:translate(2px,1px) rotate(2deg)}}
+@keyframes brush-tremble{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.progress-fill,.progress-pusher{transition:none!important}.progress-scene.is-painting .character,.progress-scene.is-painting .brush{animation:none!important}}
+#completed{margin:10px 0 0;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:12px 0 24px;color:var(--muted)}
+summary{width:max-content}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:6px 10px;border:1px solid var(--line);border-radius:5px;font:13px ui-monospace,monospace}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(470px,calc(100% - 32px));padding:22px}
+dialog::backdrop{background:#08090bd9}
+.close{float:right}
+pre{background:var(--bg);padding:13px;border-radius:5px;color:var(--highlight)}
+.answers{display:flex;gap:8px;flex-wrap:wrap}
+.answers button{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+#feedback{color:var(--highlight);min-height:1.5em}
+@media(max-width:760px){.wrap{width:calc(100% - 36px)}header{align-items:flex-start;flex-direction:column;gap:8px;padding:13px 0}.hero{padding:40px 0}.art{width:39%;top:58px;height:115px;right:-2%;opacity:.9}.hero h1{font-size:clamp(36px,10vw,68px)}.hero-copy p{max-width:30ch}.hero-copy{width:100%}.content{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">Growth Point<span>.</span></div>
+<div class="themes" role="group" aria-label="Тема оформления">
+<button data-mode="dark" aria-pressed="true">Тёмная</button>
+<button data-mode="light" aria-pressed="false">Светлая</button>
+</div>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div class="art" id="mainArt" role="button" tabindex="0" aria-label="Интерактивный рисунок Growth Point: нажми на точки, кляксу или мазок"><canvas class="dots-canvas" id="dotsCanvas" width="1200" height="840"></canvas><canvas class="brush-canvas" id="brushCanvas" width="1200" height="840"></canvas><canvas class="point-canvas" id="pointCanvas" width="1200" height="840"></canvas></div>
+<div class="hero-copy">
+<div class="label">Информатика / Основы Python</div>
+<h1 id="title">Твоя точка<br><em>роста</em></h1>
+<p>Разбери условия в Python и проверь себя на короткой задаче.</p>
+<button class="primary" id="start">Продолжить урок ↗</button>
+</div>
+</section>
+<div class="content">
+<section class="card">
+<h2>Уроки модуля</h2>
+<ol>
+<li><span class="label">01</span><span>Переменные</span><span class="status">Пройден</span></li>
+<li><span class="label">02</span><span>Ветвления</span><span class="status current" id="lesson-status">Текущий урок</span></li>
+<li><span class="label">03</span><span>Циклы</span><span class="status">Следующий</span></li>
+</ol>
+</section>
+<section class="card progress-card" id="progressCard" tabindex="0" aria-label="Твой прогресс. Наведи, чтобы человечек прокрасил линию">
+<h2>Твой прогресс</h2>
+<div class="score" id="score">33%</div>
+<div class="progress-scene" id="progressScene">
+  <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Уроки пройдены" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
+    <span class="progress-fill" id="progressFill"></span>
+  </div>
+  <svg class="progress-pusher" id="progressPusher" viewBox="0 0 100 76" aria-hidden="true">
+    <g class="character limbs">
+      <circle class="head" cx="23" cy="14" r="8.5"/>
+      <path class="face" d="M18.5 10.5l4 1.2m4-1.2l3.4-1m-9 8 6 0"/>
+      <circle class="eyes" cx="20.5" cy="14" r="1"/><circle class="eyes" cx="27.5" cy="13" r="1"/>
+      <path d="M28 23 40 42 28 58m12-16 13 15m-25 1-8 1m21-1 10 1M30 26 16 35l-7-2m21-7 18 12 18 2"/>
+      <path class="effort" d="m14 12-4-2m6-4-2-4m-2 13-5 1"/>
+    </g>
+    <g class="brush">
+      <path class="brush-handle" d="m65 40 27 23"/>
+      <path class="brush-tip" d="m88 58 8 7-4 6-7-9z"/>
+    </g>
+  </svg>
+</div>
+<p id="completed" aria-live="polite">Пройден 1 урок из 3</p>
+</section>
+</div>
+<details><summary>Цвета темы</summary><div class="swatches" id="swatches"></div></details>
+</main>
+</div>
+<dialog id="lesson" aria-labelledby="lesson-title">
+<form method="dialog"><button class="plain close" aria-label="Закрыть">✕</button></form>
+<h2 id="lesson-title">Ветвления в Python</h2>
+<p>Блок <code>if</code> выполняется, когда условие истинно.</p>
+<pre>score = 8
+if score &gt;= 7:
+    print("Зачёт")
+else:
+    print("Попробуй ещё")</pre>
+<p>Что выведет программа?</p>
+<div class="answers"><button data-correct="true">Зачёт</button><button data-correct="false">Попробуй ещё</button><button data-correct="false">8</button></div>
+<p id="feedback" role="status"></p>
+</dialog>
+<script>
+const root = document.documentElement;
+const themeButtons = document.querySelectorAll('[data-mode]');
+const swatches = document.querySelector('#swatches');
+const tokens = [['Фон','--bg'],['Карточки','--panel'],['Текст','--ink'],['Основной акцент','--accent'],['Дополнительный акцент','--warm']];
+
+function showSwatches() {
+  const styles = getComputedStyle(root);
+  swatches.replaceChildren(...tokens.map(([label, token]) => {
+    const color = styles.getPropertyValue(token).trim();
+    const chip = document.createElement('span');
+    const dot = document.createElement('i');
+    chip.className = 'chip';
+    dot.className = 'dot';
+    dot.style.setProperty('--swatch', color);
+    chip.append(dot, label + ' ' + color.toUpperCase());
+    return chip;
+  }));
+}
+
+const brushCanvas = document.querySelector('#brushCanvas');
+const pointCanvas = document.querySelector('#pointCanvas');
+const dotsCanvas = document.querySelector('#dotsCanvas');
+const ctx = brushCanvas.getContext('2d');
+const pointCtx = pointCanvas.getContext('2d');
+const dotsCtx = dotsCanvas.getContext('2d');
+const dotWaves = [];
+let dotFrame = 0;
+
+// Seeded bristles keep the silhouette consistent when the theme changes.
+function brush(x, y, length, width, angle, color, seed) {
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = color;
+  for (let i = 0; i < 530; i++) {
+    const row = random() * 2 - 1;
+    const offset = row * width / 2;
+    const start = (random() * .046 + row * row * .045) * length;
+    const reach = .48 + random() * .29 + .14 * Math.sin(row * 13) + .055 * Math.cos(row * 29);
+    const end = length * (i % 14 ? reach : .88 + random() * .12);
+    const drift = (random() - .5) * width * .12;
+    ctx.lineWidth = i % 14 ? 1 + random() * 4 : .9;
+    ctx.globalAlpha = .45 + random() * .55;
+    ctx.beginPath();
+    for (let step = 0; step <= 55; step++) {
+      const t = step / 55;
+      const px = start + (end - start) * t;
+      const u = px / length;
+      const py = offset * (1 - .22 * u) - width * .28 * Math.sin(u * Math.PI)
+        + drift * t + Math.sin(row * 9) * width * .14 * u + (random() - .5) * 2;
+      if (step === 0 || random() < .045 * t) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPoint(x, y, radius, color) {
+  let seed = 8291;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const ctx = pointCtx;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 4;
+  ctx.beginPath();
+  const edge = 220;
+  for (let i = 0; i <= edge; i++) {
+    const angle = i / edge * Math.PI * 2;
+    const spike = random() < .09 ? random() * .28 : 0;
+    const texture = .82 + .09 * Math.sin(angle * 7 + .5)
+      + .08 * Math.sin(angle * 17 + 1.7) + (random() - .5) * .22 + spike;
+    const r = radius * texture;
+    const px = Math.cos(angle) * r;
+    const py = Math.sin(angle) * r * .9;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.restore();
+}
+function paint() {
+  const styles = getComputedStyle(root);
+  ctx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
+  brush(415, 650, 665, 102, -.24, styles.getPropertyValue('--warm').trim(), 73);
+  // Keep the orange paint soft on its own layer.
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.globalAlpha = root.dataset.theme === 'dark' ? .58 : .23;
+  ctx.filter = 'blur(21px)';
+  ctx.drawImage(brushCanvas, 0, 0);
+  ctx.restore();
+  pointCtx.clearRect(0, 0, pointCanvas.width, pointCanvas.height);
+  drawPoint(835, 360, 128, styles.getPropertyValue('--point').trim());
+  drawDots(performance.now());
+}
+
+function drawDots(now) {
+  const styles = getComputedStyle(root);
+  const color = styles.getPropertyValue('--grid').trim();
+  dotsCtx.clearRect(0, 0, dotsCanvas.width, dotsCanvas.height);
+  dotsCtx.fillStyle = color;
+  for (let y = 10; y < dotsCanvas.height; y += 21.3) {
+    for (let x = 10; x < dotsCanvas.width; x += 21.3) {
+      const nx = (x - 600) / 610;
+      const ny = (y - 420) / 355;
+      const mask = Math.max(0, Math.min(1, (1.12 - Math.hypot(nx, ny)) / .34));
+      if (mask <= 0) continue;
+      let dx = 0, dy = 0;
+      for (const wave of dotWaves) {
+        const ox = x - wave.x, oy = y - wave.y;
+        const distance = Math.hypot(ox, oy);
+        if (distance < 1) continue;
+        const elapsed = (now - wave.started) / 1000 - distance / 760;
+        if (elapsed < 0) continue;
+        const firstPulse = 1 + .5 * Math.exp(-elapsed / .16);
+        const amplitude = 18 * Math.exp(-distance / 570) * Math.exp(-elapsed / .55) * firstPulse;
+        const displacement = amplitude * Math.sin(elapsed * Math.PI * 2 * 1.35);
+        dx += ox / distance * displacement;
+        dy += oy / distance * displacement;
+      }
+      dotsCtx.globalAlpha = mask;
+      dotsCtx.beginPath();
+      dotsCtx.arc(x + dx, y + dy, 1.25, 0, Math.PI * 2);
+      dotsCtx.fill();
+    }
+  }
+  dotsCtx.globalAlpha = 1;
+}
+
+function animateDots(now) {
+  drawDots(now);
+  if (dotWaves.length) {
+    for (let i = dotWaves.length - 1; i >= 0; i--) {
+      if (now - dotWaves[i].started > 2900) dotWaves.splice(i, 1);
+    }
+    if (dotWaves.length) dotFrame = requestAnimationFrame(animateDots);
+    else dotFrame = 0;
+  } else dotFrame = 0;
+}
+
+function startDotWave(x, y) {
+  dotWaves.push({x, y, started: performance.now()});
+  if (dotWaves.length > 4) dotWaves.shift();
+  if (!dotFrame) dotFrame = requestAnimationFrame(animateDots);
+}
+
+function applyTheme(mode) {
+  root.dataset.theme = mode;
+  themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  showSwatches();
+  paint();
+}
+
+themeButtons.forEach(button => button.addEventListener('click', () => {
+  applyTheme(button.dataset.mode);
+  try { localStorage.setItem('growth-point-theme', button.dataset.mode); } catch {}
+}));
+let initialTheme = 'dark';
+try {
+  if (localStorage.getItem('growth-point-theme') === 'light') initialTheme = 'light';
+} catch {}
+applyTheme(initialTheme);
+
+document.querySelectorAll('button, summary').forEach(control => {
+  control.addEventListener('pointermove', event => {
+    const bounds = control.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    control.style.setProperty('--dx', x * 28 + 'px');
+    control.style.setProperty('--dy', y * 14 + 'px');
+  });
+});
+
+const lesson = document.querySelector('#lesson');
+const start = document.querySelector('#start');
+const feedback = document.querySelector('#feedback');
+const mainArt = document.querySelector('#mainArt');
+let artAnimation = null;
+
+function animateSplat() {
+  if (artAnimation) artAnimation.cancel();
+  artAnimation = pointCanvas.animate([
+    {transform:'scale(.52)', opacity:.35, offset:0},
+    {transform:'scale(1.09)', opacity:1, offset:.62},
+    {transform:'scale(.97)', opacity:1, offset:.84},
+    {transform:'scale(1)', opacity:1, offset:1}
+  ], {duration:1050, easing:'cubic-bezier(.18,.7,.28,1)'});
+}
+
+function animateBrush() {
+  if (artAnimation) artAnimation.cancel();
+  artAnimation = brushCanvas.animate([
+    {clipPath:'inset(0 65.5% 0 34.5%)'},
+    {clipPath:'inset(0 10% 0 34.5%)'}
+  ], {duration:2200, easing:'cubic-bezier(.2,.7,.22,1)'});
+}
+
+function distanceToSegment(px, py, ax, ay, bx, by) {
+  const dx=bx-ax, dy=by-ay;
+  const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(px-(ax+t*dx), py-(ay+t*dy));
+}
+
+function handleArtPress(event) {
+  const rect=mainArt.getBoundingClientRect();
+  const localX=event.clientX-rect.left, localY=event.clientY-rect.top;
+  const scale=Math.min(rect.width/1200,rect.height/840);
+  const drawW=1200*scale, drawH=840*scale;
+  const offsetX=(rect.width-drawW)/2, offsetY=(rect.height-drawH)/2;
+  const x=(localX-offsetX)/scale, y=(localY-offsetY)/scale;
+  const splat=((x-835)/158)**2+((y-360)/158)**2;
+  if(splat<=1){ animateSplat(); return; }
+  if(distanceToSegment(x,y,415,650,415+665*Math.cos(-.24),650+665*Math.sin(-.24))<=72){ animateBrush(); return; }
+  startDotWave(x,y);
+}
+
+mainArt.addEventListener('click', handleArtPress);
+mainArt.addEventListener('keydown', event => {
+  if(event.key==='Enter'||event.key===' '){
+    event.preventDefault();
+    startDotWave(600,420);
+  }
+});
+const progressCard = document.querySelector('#progressCard');
+const progressScene = document.querySelector('#progressScene');
+const progressTrack = document.querySelector('#progressTrack');
+const progressPusher = document.querySelector('#progressPusher');
+
+function progressGeometry() {
+  const max = Number(progressTrack.getAttribute('aria-valuemax')) || 1;
+  const value = Number(progressTrack.getAttribute('aria-valuenow')) || 0;
+  const ratio = Math.max(0, Math.min(1, value / max));
+  const sceneRect = progressScene.getBoundingClientRect();
+  const trackRect = progressTrack.getBoundingClientRect();
+  const pusherWidth = progressPusher.getBoundingClientRect().width;
+  const trackStart = trackRect.left - sceneRect.left;
+  const start = trackStart - pusherWidth * .94;
+  const end = trackStart + trackRect.width * ratio - pusherWidth * .94;
+  return {ratio, start, end};
+}
+
+let progressReplayTimer = 0;
+let progressReplayToken = 0;
+
+function syncProgressMascot(animate = false) {
+  const {ratio, start, end} = progressGeometry();
+  window.clearTimeout(progressReplayTimer);
+  const token = ++progressReplayToken;
+  progressScene.classList.remove('is-painting', 'is-resetting');
+  if (!animate) {
+    progressScene.style.setProperty('--shown-progress', `${ratio * 100}%`);
+    progressPusher.style.left = `${end}px`;
+    return;
+  }
+
+  // First rewind to the beginning, then repaint at a slower pace.
+  progressScene.style.setProperty('--shown-progress', `${ratio * 100}%`);
+  progressPusher.style.left = `${end}px`;
+  void progressScene.offsetWidth;
+  progressScene.classList.add('is-resetting');
+  progressScene.style.setProperty('--shown-progress', '0%');
+  progressPusher.style.left = `${start}px`;
+  progressReplayTimer = window.setTimeout(() => {
+    if (token !== progressReplayToken) return;
+    progressScene.classList.remove('is-resetting');
+    void progressScene.offsetWidth;
+    progressScene.classList.add('is-painting');
+    progressScene.style.setProperty('--shown-progress', `${ratio * 100}%`);
+    progressPusher.style.left = `${end}px`;
+  }, 650);
+}
+
+progressCard.addEventListener('pointerenter', () => syncProgressMascot(true));
+progressCard.addEventListener('focusin', () => syncProgressMascot(true));
+progressCard.addEventListener('pointerleave', () => syncProgressMascot(false));
+progressCard.addEventListener('focusout', event => {
+  if (!progressCard.contains(event.relatedTarget)) syncProgressMascot(false);
+});
+window.addEventListener('resize', () => syncProgressMascot(false));
+syncProgressMascot(false);
+
+start.addEventListener('click', () => {
+  feedback.textContent = '';
+  lesson.showModal();
+});
+
+lesson.querySelectorAll('[data-correct]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.correct !== 'true') {
+    feedback.textContent = 'Попробуй ещё. Проверь условие 8 ≥ 7.';
+    return;
+  }
+  feedback.textContent = 'Верно! Условие выполняется, поэтому программа выводит «Зачёт».';
+  progressTrack.setAttribute('aria-valuenow', '2');
+  syncProgressMascot(false);
+  document.querySelector('#score').textContent = '67%';
+  document.querySelector('#completed').textContent = 'Пройдено 2 урока из 3';
+  const status = document.querySelector('#lesson-status');
+  status.textContent = 'Пройден';
+  status.classList.remove('current');
+  start.textContent = 'Повторить урок ↗';
+}));
+</script>
+</body>
+</html>
